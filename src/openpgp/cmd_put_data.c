@@ -61,6 +61,9 @@ int cmd_put_data() {
             memcpy(def + IV_SIZE + 32, dek + IV_SIZE, 32);
             aes_encrypt_cfb_256(session_rc, def, def + IV_SIZE + 32, 32);
             r = file_put_data(tf, def, sizeof(def));
+            if (r == PICOKEY_OK) {
+                r = pin_reset_retries(ef, true);
+            }
         }
         else {
             r = file_put_data(ef, apdu.data, apdu.nc);
