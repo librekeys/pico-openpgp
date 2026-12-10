@@ -226,7 +226,7 @@ void release_dek() {
 extern bool has_pwpiv;
 extern uint8_t session_pwpiv[32];
 int load_dek() {
-    if (!has_pw1 && !has_pw2 && !has_pw3 && !has_pwpiv) {
+    if (!has_pw1 && !has_pw2 && !has_pw3 && !has_rc && !has_pwpiv) {
         return PICOKEY_NO_LOGIN;
     }
     file_t *tf = search_by_fid(EF_DEK, NULL, SPECIFY_EF);
@@ -237,6 +237,11 @@ int load_dek() {
     if (has_pw1 || has_pw2) {
         memcpy(dek, file_get_data(tf), IV_SIZE + 32);
         r = aes_decrypt_cfb_256(session_pw1, dek, dek + IV_SIZE, 32);
+    }
+    else if (has_rc) {
+        memcpy(dek, file_get_data(tf), IV_SIZE);
+        memcpy(dek + IV_SIZE, file_get_data(tf) + IV_SIZE + 32, 32);
+        r = aes_decrypt_cfb_256(session_rc, dek, dek + IV_SIZE, 32);
     }
     else if (has_pw3) {
         memcpy(dek, file_get_data(tf), IV_SIZE);

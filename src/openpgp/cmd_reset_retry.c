@@ -85,6 +85,7 @@ int cmd_reset_retry() {
         if ((r = load_dek()) != PICOKEY_OK) {
             return SW_EXEC_ERROR();
         }
+        has_rc = false;
         return SW_OK();
     }
     return SW_INCORRECT_P1P2();
